@@ -1,0 +1,128 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  schemas  = ["orders"]
+}
+
+enum OrderType {
+  DELIVERY
+  PICKUP
+  DINE_IN
+
+  @@schema("orders")
+}
+
+enum OrderStatus {
+  PENDING_PAYMENT
+  CONFIRMED
+  PREPARING
+  READY
+  COMPLETED
+  CANCELLED
+
+  @@schema("orders")
+}
+
+enum PaymentMethod {
+  ONLINE
+  CASH
+
+  @@schema("orders")
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+
+  @@schema("orders")
+}
+
+enum TableSessionStatus {
+  OPEN
+  CLOSED
+
+  @@schema("orders")
+}
+
+model Order {
+  id              String           @id @default(uuid()) @db.Uuid
+  orderNumber     String           @unique @map("order_number") @db.VarChar(30)
+  userId          String?          @map("user_id") @db.Uuid
+  type            OrderType
+  tableId         String?          @map("table_id") @db.Uuid
+  table           RestaurantTable? @relation(fields: [tableId], references: [id], onDelete: Restrict)
+  tableSessionId  String?          @map("table_session_id") @db.Uuid
+  tableSession    TableSession?    @relation(fields: [tableSessionId], references: [id], onDelete: Restrict)
+  status          OrderStatus      @default(PENDING_PAYMENT)
+  customerName    String           @map("customer_name") @db.VarChar(150)
+  customerPhone   String?          @map("customer_phone") @db.VarChar(20)
+  deliveryAddress String?          @map("delivery_address") @db.VarChar(500)
+  paymentMethod   PaymentMethod    @default(ONLINE) @map("payment_method")
+  paymentStatus   PaymentStatus    @default(PENDING) @map("payment_status")
+  total           Decimal          @db.Decimal(10, 2)
+  items           OrderItem[]
+  createdAt       DateTime         @default(now()) @map("created_at")
+  updatedAt       DateTime         @updatedAt @map("updated_at")
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+  @@index([tableId, createdAt])
+  @@index([tableSessionId])
+  @@map("orders")
+  @@schema("orders")
+}
+
+model OrderItem {
+  id          String   @id @default(uuid()) @db.Uuid
+  orderId     String   @map("order_id") @db.Uuid
+  order       Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId   String   @map("product_id") @db.Uuid
+  productName String   @map("product_name") @db.VarChar(150)
+  quantity    Int
+  unitPrice   Decimal  @map("unit_price") @db.Decimal(10, 2)
+  lineTotal   Decimal  @map("line_total") @db.Decimal(10, 2)
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@index([orderId])
+  @@index([productId])
+  @@map("order_items")
+  @@schema("orders")
+}
+
+model RestaurantTable {
+  id        String         @id @default(uuid()) @db.Uuid
+  number    Int            @unique
+  capacity  Int
+  isActive  Boolean        @default(true) @map("is_active")
+  qrToken   String         @unique @default(uuid()) @map("qr_token") @db.Uuid
+  orders    Order[]
+  sessions  TableSession[]
+  createdAt DateTime       @default(now()) @map("created_at")
+  updatedAt DateTime       @updatedAt @map("updated_at")
+
+  @@map("restaurant_tables")
+  @@schema("orders")
+}
+
+model TableSession {
+  id                String             @id @default(uuid()) @db.Uuid
+  tableId           String             @map("table_id") @db.Uuid
+  table             RestaurantTable    @relation(fields: [tableId], references: [id], onDelete: Restrict)
+  customerName      String?            @map("customer_name") @db.VarChar(150)
+  status            TableSessionStatus @default(OPEN)
+  openedAt          DateTime           @default(now()) @map("opened_at")
+  closedAt          DateTime?          @map("closed_at")
+  closedByProfileId String?            @map("closed_by_profile_id") @db.Uuid
+  paymentMethod     PaymentMethod?     @map("payment_method")
+  paidTotal         Decimal?           @map("paid_total") @db.Decimal(10, 2)
+  orders            Order[]
+
+  @@index([tableId, status, openedAt])
+  @@map("table_sessions")
+  @@schema("orders")
+}

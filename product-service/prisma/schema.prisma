@@ -1,0 +1,108 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  schemas  = ["product"]
+}
+
+model Category {
+  id          String  @id @default(uuid()) @db.Uuid
+  name        String  @unique @db.VarChar(100)
+  description String? @db.VarChar(255)
+  imageUrl    String? @map("image_url") @db.VarChar(500)
+  isActive    Boolean @default(true) @map("is_active")
+
+  products Product[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("categories")
+  @@schema("product")
+}
+
+model Product {
+  id          String   @id @default(uuid()) @db.Uuid
+  code        String   @unique @db.VarChar(50)
+  categoryId  String   @map("category_id") @db.Uuid
+  category    Category @relation(fields: [categoryId], references: [id])
+  name        String   @db.VarChar(150)
+  description String?  @db.VarChar(500)
+  price       Decimal  @db.Decimal(10, 2)
+  imageUrl    String?  @map("image_url") @db.VarChar(500)
+  isAvailable Boolean  @default(true) @map("is_available")
+
+  comboProducts ComboProduct[]
+  favorites     Favorite[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([categoryId])
+  @@map("products")
+  @@schema("product")
+}
+
+model Combo {
+  id          String  @id @default(uuid()) @db.Uuid
+  code        String  @unique @db.VarChar(50)
+  name        String  @db.VarChar(150)
+  description String? @db.VarChar(500)
+  price       Decimal @db.Decimal(10, 2)
+  imageUrl    String? @map("image_url") @db.VarChar(500)
+  isAvailable Boolean @default(true) @map("is_available")
+
+  comboProducts  ComboProduct[]
+  comboFavorites ComboFavorite[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("combos")
+  @@schema("product")
+}
+
+model ComboProduct {
+  id        String @id @default(uuid()) @db.Uuid
+  comboId   String @map("combo_id") @db.Uuid
+  productId String @map("product_id") @db.Uuid
+
+  combo   Combo   @relation(fields: [comboId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id])
+
+  quantity Int @default(1)
+
+  @@unique([comboId, productId])
+  @@index([comboId])
+  @@index([productId])
+  @@map("combo_products")
+  @@schema("product")
+}
+
+model Favorite {
+  id        String   @id @default(uuid()) @db.Uuid
+  profileId String   @map("profile_id") @db.Uuid
+  productId String   @map("product_id") @db.Uuid
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([profileId, productId])
+  @@index([profileId, createdAt])
+  @@map("favorites")
+  @@schema("product")
+}
+
+model ComboFavorite {
+  id        String   @id @default(uuid()) @db.Uuid
+  profileId String   @map("profile_id") @db.Uuid
+  comboId   String   @map("combo_id") @db.Uuid
+  combo     Combo    @relation(fields: [comboId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([profileId, comboId])
+  @@index([profileId, createdAt])
+  @@map("combo_favorites")
+  @@schema("product")
+}
