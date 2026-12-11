@@ -4,7 +4,7 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  schemas  = ["auth"]
+  schemas  = ["auth_sensei"]
 }
 
 model Role {
@@ -17,7 +17,7 @@ model Role {
   createdAt DateTime @default(now()) @map("created_at")
 
   @@map("roles")
-  @@schema("auth")
+  @@schema("auth_sensei")
 }
 
 model Profile {
@@ -39,7 +39,7 @@ model Profile {
   updatedAt DateTime @updatedAt @map("updated_at")
 
   @@map("profiles")
-  @@schema("auth")
+  @@schema("auth_sensei")
 }
 
 model Account {
@@ -61,7 +61,7 @@ model Account {
   updatedAt DateTime @updatedAt @map("updated_at")
 
   @@map("accounts")
-  @@schema("auth")
+  @@schema("auth_sensei")
 }
 
 model RefreshToken {
@@ -83,7 +83,7 @@ model RefreshToken {
   @@index([accountId])
   @@index([sessionId])
   @@map("refresh_tokens")
-  @@schema("auth")
+  @@schema("auth_sensei")
 }
 
 model Session {
@@ -102,7 +102,7 @@ model Session {
 
   @@index([accountId])
   @@map("sessions")
-  @@schema("auth")
+  @@schema("auth_sensei")
 }
 
 enum AccountStatus {
@@ -110,5 +110,5 @@ enum AccountStatus {
   INACTIVE
   BLOCKED
 
-  @@schema("auth")
+  @@schema("auth_sensei")
 }

@@ -5,10 +5,10 @@
 
 */
 -- AlterTable
-ALTER TABLE "refresh_tokens" ADD COLUMN     "session_id" UUID NOT NULL;
+ALTER TABLE "auth_sensei"."refresh_tokens" ADD COLUMN     "session_id" UUID NOT NULL;
 
 -- CreateTable
-CREATE TABLE "sessions" (
+CREATE TABLE "auth_sensei"."sessions" (
     "id" UUID NOT NULL,
     "account_id" UUID NOT NULL,
     "expires_at" TIMESTAMP(3) NOT NULL,
@@ -20,16 +20,16 @@ CREATE TABLE "sessions" (
 );
 
 -- CreateIndex
-CREATE INDEX "sessions_account_id_idx" ON "sessions"("account_id");
+CREATE INDEX "sessions_account_id_idx" ON "auth_sensei"."sessions"("account_id");
 
 -- CreateIndex
-CREATE INDEX "refresh_tokens_account_id_idx" ON "refresh_tokens"("account_id");
+CREATE INDEX "refresh_tokens_account_id_idx" ON "auth_sensei"."refresh_tokens"("account_id");
 
 -- CreateIndex
-CREATE INDEX "refresh_tokens_session_id_idx" ON "refresh_tokens"("session_id");
+CREATE INDEX "refresh_tokens_session_id_idx" ON "auth_sensei"."refresh_tokens"("session_id");
 
 -- AddForeignKey
-ALTER TABLE "refresh_tokens" ADD CONSTRAINT "refresh_tokens_session_id_fkey" FOREIGN KEY ("session_id") REFERENCES "sessions"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "auth_sensei"."refresh_tokens" ADD CONSTRAINT "refresh_tokens_session_id_fkey" FOREIGN KEY ("session_id") REFERENCES "auth_sensei"."sessions"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "sessions" ADD CONSTRAINT "sessions_account_id_fkey" FOREIGN KEY ("account_id") REFERENCES "accounts"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "auth_sensei"."sessions" ADD CONSTRAINT "sessions_account_id_fkey" FOREIGN KEY ("account_id") REFERENCES "auth_sensei"."accounts"("id") ON DELETE CASCADE ON UPDATE CASCADE;

@@ -4,7 +4,7 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  schemas  = ["orders"]
+  schemas  = ["order_sensei"]
 }
 
 enum OrderType {
@@ -12,7 +12,7 @@ enum OrderType {
   PICKUP
   DINE_IN
 
-  @@schema("orders")
+  @@schema("order_sensei")
 }
 
 enum OrderStatus {
@@ -23,14 +23,14 @@ enum OrderStatus {
   COMPLETED
   CANCELLED
 
-  @@schema("orders")
+  @@schema("order_sensei")
 }
 
 enum PaymentMethod {
   ONLINE
   CASH
 
-  @@schema("orders")
+  @@schema("order_sensei")
 }
 
 enum PaymentStatus {
@@ -39,14 +39,14 @@ enum PaymentStatus {
   FAILED
   REFUNDED
 
-  @@schema("orders")
+  @@schema("order_sensei")
 }
 
 enum TableSessionStatus {
   OPEN
   CLOSED
 
-  @@schema("orders")
+  @@schema("order_sensei")
 }
 
 model Order {
@@ -74,7 +74,7 @@ model Order {
   @@index([tableId, createdAt])
   @@index([tableSessionId])
   @@map("orders")
-  @@schema("orders")
+  @@schema("order_sensei")
 }
 
 model OrderItem {
@@ -91,7 +91,7 @@ model OrderItem {
   @@index([orderId])
   @@index([productId])
   @@map("order_items")
-  @@schema("orders")
+  @@schema("order_sensei")
 }
 
 model RestaurantTable {
@@ -106,7 +106,7 @@ model RestaurantTable {
   updatedAt DateTime       @updatedAt @map("updated_at")
 
   @@map("restaurant_tables")
-  @@schema("orders")
+  @@schema("order_sensei")
 }
 
 model TableSession {
@@ -124,5 +124,5 @@ model TableSession {
 
   @@index([tableId, status, openedAt])
   @@map("table_sessions")
-  @@schema("orders")
+  @@schema("order_sensei")
 }

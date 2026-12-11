@@ -5,6 +5,8 @@ COPY package*.json ./
 RUN npm ci
 
 FROM dependencies AS build
+ARG DATABASE_URL="postgresql://dummy:dummy@localhost:5432/dummy?schema=auth"
+ENV DATABASE_URL=$DATABASE_URL
 COPY tsconfig.json prisma.config.ts ./
 COPY src ./src
 COPY prisma ./prisma
@@ -18,6 +20,7 @@ COPY --from=dependencies /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
 COPY --from=build /app/prisma ./prisma
 COPY prisma.config.ts package.json ./
+RUN chown -R node:node /app
 USER node
 EXPOSE 3001
 CMD ["sh", "-c", "npx prisma migrate deploy --config prisma.config.ts && npx prisma db seed --config prisma.config.ts && node dist/server.js"]

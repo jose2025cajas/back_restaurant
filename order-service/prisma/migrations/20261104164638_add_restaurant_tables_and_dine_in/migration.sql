@@ -1,11 +1,11 @@
 -- AlterEnum
-ALTER TYPE "OrderType" ADD VALUE 'DINE_IN';
+ALTER TYPE "order_sensei"."OrderType" ADD VALUE 'DINE_IN';
 
 -- AlterTable
-ALTER TABLE "orders" ADD COLUMN     "table_id" UUID;
+ALTER TABLE "order_sensei"."orders" ADD COLUMN     "table_id" UUID;
 
 -- CreateTable
-CREATE TABLE "restaurant_tables" (
+CREATE TABLE "order_sensei"."restaurant_tables" (
     "id" UUID NOT NULL,
     "number" INTEGER NOT NULL,
     "capacity" INTEGER NOT NULL,
@@ -18,13 +18,13 @@ CREATE TABLE "restaurant_tables" (
 );
 
 -- CreateIndex
-CREATE UNIQUE INDEX "restaurant_tables_number_key" ON "restaurant_tables"("number");
+CREATE UNIQUE INDEX "restaurant_tables_number_key" ON "order_sensei"."restaurant_tables"("number");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "restaurant_tables_qr_token_key" ON "restaurant_tables"("qr_token");
+CREATE UNIQUE INDEX "restaurant_tables_qr_token_key" ON "order_sensei"."restaurant_tables"("qr_token");
 
 -- CreateIndex
-CREATE INDEX "orders_table_id_created_at_idx" ON "orders"("table_id", "created_at");
+CREATE INDEX "orders_table_id_created_at_idx" ON "order_sensei"."orders"("table_id", "created_at");
 
 -- AddForeignKey
-ALTER TABLE "orders" ADD CONSTRAINT "orders_table_id_fkey" FOREIGN KEY ("table_id") REFERENCES "restaurant_tables"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "order_sensei"."orders" ADD CONSTRAINT "orders_table_id_fkey" FOREIGN KEY ("table_id") REFERENCES "order_sensei"."restaurant_tables"("id") ON DELETE RESTRICT ON UPDATE CASCADE;

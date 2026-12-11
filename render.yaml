@@ -1,0 +1,99 @@
+services:
+  - type: pserv
+    name: sensei-auth-service
+    runtime: docker
+    dockerContext: ./auth-service
+    dockerfilePath: ./auth-service/Dockerfile
+    dockerCommand: sh -c "npx prisma generate --config prisma.config.ts && node dist/server.js"
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "3001"
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_URL
+        sync: false
+      - key: JWT_ACCESS_SECRET
+        sync: false
+      - key: JWT_REFRESH_SECRET
+        sync: false
+      - key: JWT_ACCESS_EXPIRES_IN
+        value: 15m
+      - key: JWT_REFRESH_EXPIRES_IN
+        value: 7d
+      - key: CORS_ORIGINS
+        sync: false
+      - key: TRUST_PROXY_HOPS
+        value: "1"
+
+  - type: pserv
+    name: sensei-product-service
+    runtime: docker
+    dockerContext: ./product-service
+    dockerfilePath: ./product-service/Dockerfile
+    dockerCommand: sh -c "npx prisma generate --config prisma7.config.ts && node dist/server.js"
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "3002"
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_URL
+        sync: false
+      - key: JWT_ACCESS_SECRET
+        sync: false
+      - key: ADMIN_ROLE_ID
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+
+  - type: pserv
+    name: sensei-order-service
+    runtime: docker
+    dockerContext: ./order-service
+    dockerfilePath: ./order-service/Dockerfile
+    dockerCommand: sh -c "npx prisma generate --config prisma.config.ts && node dist/server.js"
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "3003"
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_URL
+        sync: false
+      - key: JWT_ACCESS_SECRET
+        sync: false
+      - key: ADMIN_ROLE_ID
+        sync: false
+      - key: CASHIER_ROLE_ID
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: AUTH_SERVICE_URL
+        value: http://sensei-auth-service:3001
+      - key: PRODUCT_SERVICE_URL
+        value: http://sensei-product-service:3002
+
+  - type: web
+    name: sensei-api-gateway
+    runtime: docker
+    dockerContext: ./api-gateway
+    dockerfilePath: ./api-gateway/Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: CORS_ORIGINS
+        sync: false
+      - key: AUTH_SERVICE_URL
+        value: http://sensei-auth-service:3001
+      - key: PRODUCT_SERVICE_URL
+        value: http://sensei-product-service:3002
+      - key: ORDER_SERVICE_URL
+        value: http://sensei-order-service:3003

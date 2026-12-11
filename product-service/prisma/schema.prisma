@@ -4,7 +4,7 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  schemas  = ["product"]
+  schemas  = ["product_sensei"]
 }
 
 model Category {
@@ -20,7 +20,7 @@ model Category {
   updatedAt DateTime @updatedAt @map("updated_at")
 
   @@map("categories")
-  @@schema("product")
+  @@schema("product_sensei")
 }
 
 model Product {
@@ -42,7 +42,7 @@ model Product {
 
   @@index([categoryId])
   @@map("products")
-  @@schema("product")
+  @@schema("product_sensei")
 }
 
 model Combo {
@@ -61,7 +61,7 @@ model Combo {
   updatedAt DateTime @updatedAt @map("updated_at")
 
   @@map("combos")
-  @@schema("product")
+  @@schema("product_sensei")
 }
 
 model ComboProduct {
@@ -78,7 +78,7 @@ model ComboProduct {
   @@index([comboId])
   @@index([productId])
   @@map("combo_products")
-  @@schema("product")
+  @@schema("product_sensei")
 }
 
 model Favorite {
@@ -91,7 +91,7 @@ model Favorite {
   @@unique([profileId, productId])
   @@index([profileId, createdAt])
   @@map("favorites")
-  @@schema("product")
+  @@schema("product_sensei")
 }
 
 model ComboFavorite {
@@ -104,5 +104,5 @@ model ComboFavorite {
   @@unique([profileId, comboId])
   @@index([profileId, createdAt])
   @@map("combo_favorites")
-  @@schema("product")
+  @@schema("product_sensei")
 }

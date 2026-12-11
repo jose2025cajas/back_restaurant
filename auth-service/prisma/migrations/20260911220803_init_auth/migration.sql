@@ -1,8 +1,10 @@
+CREATE SCHEMA IF NOT EXISTS "auth_sensei";
+
 -- CreateEnum
-CREATE TYPE "AccountStatus" AS ENUM ('ACTIVE', 'INACTIVE', 'BLOCKED');
+CREATE TYPE "auth_sensei"."AccountStatus" AS ENUM ('ACTIVE', 'INACTIVE', 'BLOCKED');
 
 -- CreateTable
-CREATE TABLE "roles" (
+CREATE TABLE "auth_sensei"."roles" (
     "id" UUID NOT NULL,
     "name" VARCHAR(50) NOT NULL,
     "description" VARCHAR(255),
@@ -12,7 +14,7 @@ CREATE TABLE "roles" (
 );
 
 -- CreateTable
-CREATE TABLE "profiles" (
+CREATE TABLE "auth_sensei"."profiles" (
     "id" UUID NOT NULL,
     "first_name" VARCHAR(100) NOT NULL,
     "last_name" VARCHAR(100) NOT NULL,
@@ -27,12 +29,12 @@ CREATE TABLE "profiles" (
 );
 
 -- CreateTable
-CREATE TABLE "accounts" (
+CREATE TABLE "auth_sensei"."accounts" (
     "id" UUID NOT NULL,
     "profile_id" UUID NOT NULL,
     "email" VARCHAR(150) NOT NULL,
     "password_hash" VARCHAR(255) NOT NULL,
-    "status" "AccountStatus" NOT NULL DEFAULT 'ACTIVE',
+    "status" "auth_sensei"."AccountStatus" NOT NULL DEFAULT 'ACTIVE',
     "email_verified" BOOLEAN NOT NULL DEFAULT false,
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMP(3) NOT NULL,
@@ -41,7 +43,7 @@ CREATE TABLE "accounts" (
 );
 
 -- CreateTable
-CREATE TABLE "refresh_tokens" (
+CREATE TABLE "auth_sensei"."refresh_tokens" (
     "id" UUID NOT NULL,
     "account_id" UUID NOT NULL,
     "token_hash" VARCHAR(255) NOT NULL,
@@ -53,22 +55,22 @@ CREATE TABLE "refresh_tokens" (
 );
 
 -- CreateIndex
-CREATE UNIQUE INDEX "roles_name_key" ON "roles"("name");
+CREATE UNIQUE INDEX "roles_name_key" ON "auth_sensei"."roles"("name");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "accounts_profile_id_key" ON "accounts"("profile_id");
+CREATE UNIQUE INDEX "accounts_profile_id_key" ON "auth_sensei"."accounts"("profile_id");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "accounts_email_key" ON "accounts"("email");
+CREATE UNIQUE INDEX "accounts_email_key" ON "auth_sensei"."accounts"("email");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "refresh_tokens_token_hash_key" ON "refresh_tokens"("token_hash");
+CREATE UNIQUE INDEX "refresh_tokens_token_hash_key" ON "auth_sensei"."refresh_tokens"("token_hash");
 
 -- AddForeignKey
-ALTER TABLE "profiles" ADD CONSTRAINT "profiles_role_id_fkey" FOREIGN KEY ("role_id") REFERENCES "roles"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "auth_sensei"."profiles" ADD CONSTRAINT "profiles_role_id_fkey" FOREIGN KEY ("role_id") REFERENCES "auth_sensei"."roles"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "accounts" ADD CONSTRAINT "accounts_profile_id_fkey" FOREIGN KEY ("profile_id") REFERENCES "profiles"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "auth_sensei"."accounts" ADD CONSTRAINT "accounts_profile_id_fkey" FOREIGN KEY ("profile_id") REFERENCES "auth_sensei"."profiles"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "refresh_tokens" ADD CONSTRAINT "refresh_tokens_account_id_fkey" FOREIGN KEY ("account_id") REFERENCES "accounts"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "auth_sensei"."refresh_tokens" ADD CONSTRAINT "refresh_tokens_account_id_fkey" FOREIGN KEY ("account_id") REFERENCES "auth_sensei"."accounts"("id") ON DELETE CASCADE ON UPDATE CASCADE;

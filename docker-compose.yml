@@ -1,31 +1,13 @@
 services:
-  postgres:
-    image: postgres:16-alpine
-    restart: unless-stopped
-    environment:
-      POSTGRES_DB: ${POSTGRES_DB:-restaurant}
-      POSTGRES_USER: ${POSTGRES_USER:-restaurant}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-      - ./docker/init-database.sql:/docker-entrypoint-initdb.d/10-init-database.sql:ro
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
-      interval: 5s
-      timeout: 5s
-      retries: 20
-
   auth-service:
     build:
       context: ./auth-service
     restart: unless-stopped
-    depends_on:
-      postgres:
-        condition: service_healthy
     environment:
       NODE_ENV: production
       PORT: 3001
-      DATABASE_URL: postgresql://${POSTGRES_USER:-restaurant}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-restaurant}?schema=auth
+      DATABASE_URL: ${SUPABASE_DATABASE_URL:?Set SUPABASE_DATABASE_URL in .env}
+      DIRECT_URL: ${SUPABASE_DIRECT_URL:?Set SUPABASE_DIRECT_URL in .env}
       JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?Set JWT_ACCESS_SECRET in .env}
       JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?Set JWT_REFRESH_SECRET in .env}
       JWT_ACCESS_EXPIRES_IN: 15m
@@ -33,7 +15,7 @@ services:
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
       TRUST_PROXY_HOPS: 1
       AUTH_SERVICE_URL: http://auth-service:3001
-    command: sh -c "npx prisma generate --config prisma.config.ts && npx prisma migrate deploy --config prisma.config.ts && npx prisma db seed --config prisma.config.ts && node dist/server.js"
+    command: sh -c "npx prisma generate --config prisma.config.ts && node dist/server.js"
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
       interval: 10s
@@ -44,17 +26,15 @@ services:
     build:
       context: ./product-service
     restart: unless-stopped
-    depends_on:
-      postgres:
-        condition: service_healthy
     environment:
       NODE_ENV: production
       PORT: 3002
-      DATABASE_URL: postgresql://${POSTGRES_USER:-restaurant}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-restaurant}?schema=product
+      DATABASE_URL: ${SUPABASE_DATABASE_URL:?Set SUPABASE_DATABASE_URL in .env}
+      DIRECT_URL: ${SUPABASE_DIRECT_URL:?Set SUPABASE_DIRECT_URL in .env}
       JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?Set JWT_ACCESS_SECRET in .env}
       ADMIN_ROLE_ID: ${ADMIN_ROLE_ID:?Set ADMIN_ROLE_ID in .env}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
-    command: sh -c "npx prisma generate --config prisma7.config.ts && npx prisma migrate deploy --config prisma7.config.ts && npx prisma db seed --config prisma7.config.ts && node dist/server.js"
+    command: sh -c "npx prisma generate --config prisma7.config.ts && node dist/server.js"
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3002/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
       interval: 10s
@@ -66,8 +46,6 @@ services:
       context: ./order-service
     restart: unless-stopped
     depends_on:
-      postgres:
-        condition: service_healthy
       product-service:
         condition: service_healthy
       auth-service:
@@ -75,14 +53,15 @@ services:
     environment:
       NODE_ENV: production
       PORT: 3003
-      DATABASE_URL: postgresql://${POSTGRES_USER:-restaurant}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-restaurant}?schema=orders
+      DATABASE_URL: ${SUPABASE_DATABASE_URL:?Set SUPABASE_DATABASE_URL in .env}
+      DIRECT_URL: ${SUPABASE_DIRECT_URL:?Set SUPABASE_DIRECT_URL in .env}
       JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?Set JWT_ACCESS_SECRET in .env}
       ADMIN_ROLE_ID: ${ADMIN_ROLE_ID:?Set ADMIN_ROLE_ID in .env}
       CASHIER_ROLE_ID: ${CASHIER_ROLE_ID:-}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
       PRODUCT_SERVICE_URL: http://product-service:3002
       AUTH_SERVICE_URL: http://auth-service:3001
-    command: sh -c "npx prisma generate --config prisma.config.ts && npx prisma migrate deploy --config prisma.config.ts && node dist/server.js"
+    command: sh -c "npx prisma generate --config prisma.config.ts && node dist/server.js"
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3003/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
       interval: 10s
@@ -115,5 +94,10 @@ services:
       timeout: 5s
       retries: 10
 
-volumes:
-  postgres_data:
+#para hacer la migracion y el seed de la base de datos, se debe ejecutar el siguiente comando en la terminal:
+
+#       docker compose run --rm --no-deps auth-service sh -c "DATABASE_URL=\"$DIRECT_URL\" npx prisma migrate deploy --config prisma.config.ts && npx prisma db seed --config prisma.config.ts"
+
+# docker compose run --rm --no-deps product-service sh -c "DATABASE_URL=\"$DIRECT_URL\" npx prisma migrate deploy --config prisma7.config.ts && npx prisma db seed --config prisma7.config.ts"
+
+# docker compose run --rm --no-deps order-service sh -c "DATABASE_URL=\"$DIRECT_URL\" npx prisma migrate deploy --config prisma.config.ts"
