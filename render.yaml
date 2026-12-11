@@ -1,15 +1,14 @@
 services:
-  - type: pserv
+  - type: web
     name: sensei-auth-service
     runtime: docker
     dockerContext: ./auth-service
     dockerfilePath: ./auth-service/Dockerfile
     dockerCommand: sh -c "npx prisma generate --config prisma.config.ts && node dist/server.js"
+    healthCheckPath: /health
     envVars:
       - key: NODE_ENV
         value: production
-      - key: PORT
-        value: "3001"
       - key: DATABASE_URL
         sync: false
       - key: DIRECT_URL
@@ -27,17 +26,16 @@ services:
       - key: TRUST_PROXY_HOPS
         value: "1"
 
-  - type: pserv
+  - type: web
     name: sensei-product-service
     runtime: docker
     dockerContext: ./product-service
     dockerfilePath: ./product-service/Dockerfile
     dockerCommand: sh -c "npx prisma generate --config prisma7.config.ts && node dist/server.js"
+    healthCheckPath: /health
     envVars:
       - key: NODE_ENV
         value: production
-      - key: PORT
-        value: "3002"
       - key: DATABASE_URL
         sync: false
       - key: DIRECT_URL
@@ -49,17 +47,16 @@ services:
       - key: CORS_ORIGINS
         sync: false
 
-  - type: pserv
+  - type: web
     name: sensei-order-service
     runtime: docker
     dockerContext: ./order-service
     dockerfilePath: ./order-service/Dockerfile
     dockerCommand: sh -c "npx prisma generate --config prisma.config.ts && node dist/server.js"
+    healthCheckPath: /health
     envVars:
       - key: NODE_ENV
         value: production
-      - key: PORT
-        value: "3003"
       - key: DATABASE_URL
         sync: false
       - key: DIRECT_URL
@@ -73,9 +70,9 @@ services:
       - key: CORS_ORIGINS
         sync: false
       - key: AUTH_SERVICE_URL
-        value: http://sensei-auth-service:3001
+        sync: false
       - key: PRODUCT_SERVICE_URL
-        value: http://sensei-product-service:3002
+        sync: false
 
   - type: web
     name: sensei-api-gateway
@@ -89,8 +86,8 @@ services:
       - key: CORS_ORIGINS
         sync: false
       - key: AUTH_SERVICE_URL
-        value: http://sensei-auth-service:3001
+        sync: false
       - key: PRODUCT_SERVICE_URL
-        value: http://sensei-product-service:3002
+        sync: false
       - key: ORDER_SERVICE_URL
-        value: http://sensei-order-service:3003
+        sync: false
