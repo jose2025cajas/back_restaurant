@@ -6,13 +6,23 @@ import { env } from "./config/env.js";
 
 const app = express();
 
+const allowedOrigins = Array.isArray(env.corsOrigins)
+  ? env.corsOrigins
+  : String(env.corsOrigins ?? "")
+      .split(",")
+      .map((origin) => origin.trim())
+      .filter(Boolean);
+
 app.use(helmet());
 
-app.use(
-  cors({
-    origin: env.corsOrigins,
-  }),
-);
+const corsOptions = {
+  origin: allowedOrigins,
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization", "ngrok-skip-browser-warning"],
+  credentials: true,
+};
+
+app.use(cors(corsOptions));
 
 app.get("/health", (_request, response) => {
   response.status(200).json({
@@ -43,6 +53,16 @@ app.use(
       path.startsWith("/favorites/"),
     target: env.productServiceUrl,
     changeOrigin: true,
+    on: {
+      proxyRes(proxyRes, req) {
+        const origin = req.headers.origin;
+        if (origin && allowedOrigins.includes(origin)) {
+          proxyRes.headers["access-control-allow-origin"] = origin;
+          proxyRes.headers["access-control-allow-credentials"] = "true";
+          proxyRes.headers["vary"] = "Origin";
+        }
+      },
+    },
   }),
 );
 

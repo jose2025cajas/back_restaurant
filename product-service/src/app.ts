@@ -17,11 +17,17 @@ const app = express();
 
 app.use(helmet());
 
+const allowedOrigins = env.corsOrigins
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
 app.use(
   cors({
-    origin: env.corsOrigins
-      .split(",")
-      .map((origin) => origin.trim()),
+    origin: allowedOrigins,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization", "ngrok-skip-browser-warning"],
+    credentials: true,
   }),
 );
 

@@ -37,8 +37,8 @@ export const env = {
     "ORDER_SERVICE_URL",
     "http://localhost:3003",
   ),
-  corsOrigins: (process.env.CORS_ORIGINS || "http://localhost:5173")
-    .split(",")
-    .map((origin: string) => origin.trim())
-    .filter(Boolean),
+  corsOrigins: (process.env.CORS_ORIGINS ?? "http://localhost:5173")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean),
 };

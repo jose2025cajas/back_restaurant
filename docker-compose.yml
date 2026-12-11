@@ -12,7 +12,7 @@ services:
       JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?Set JWT_REFRESH_SECRET in .env}
       JWT_ACCESS_EXPIRES_IN: 15m
       JWT_REFRESH_EXPIRES_IN: 7d
-      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
+      CORS_ORIGINS: ${CORS_ORIGINS:-https://localhost:3000}
       TRUST_PROXY_HOPS: 1
       AUTH_SERVICE_URL: http://auth-service:3001
     command: sh -c "npx prisma generate --config prisma.config.ts && node dist/server.js"
@@ -33,7 +33,7 @@ services:
       DIRECT_URL: ${SUPABASE_DIRECT_URL:?Set SUPABASE_DIRECT_URL in .env}
       JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?Set JWT_ACCESS_SECRET in .env}
       ADMIN_ROLE_ID: ${ADMIN_ROLE_ID:?Set ADMIN_ROLE_ID in .env}
-      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
+      CORS_ORIGINS: ${CORS_ORIGINS:-https://localhost:3000}
     command: sh -c "npx prisma generate --config prisma7.config.ts && node dist/server.js"
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3002/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
@@ -58,7 +58,7 @@ services:
       JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?Set JWT_ACCESS_SECRET in .env}
       ADMIN_ROLE_ID: ${ADMIN_ROLE_ID:?Set ADMIN_ROLE_ID in .env}
       CASHIER_ROLE_ID: ${CASHIER_ROLE_ID:-}
-      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
+      CORS_ORIGINS: ${CORS_ORIGINS:-https://localhost:3000}
       PRODUCT_SERVICE_URL: http://product-service:3002
       AUTH_SERVICE_URL: http://auth-service:3001
     command: sh -c "npx prisma generate --config prisma.config.ts && node dist/server.js"
